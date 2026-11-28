@@ -42,6 +42,7 @@ docker compose up -d
 
 数据库已预置示例数据。测试帐号为 `sysop`，临时密码为 `3anzHaNg`，首次登录后必须修改。
 在 SSH 和 Telnet 上可使用帐号 `guest` 匿名访问。
+预置数据不含文章，因此 Solr 索引在发布文章并执行导出后才有数据。
 
 ### 根据需要或定期从数据库更新 Solr 数据
 ```bash

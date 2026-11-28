@@ -48,7 +48,7 @@ services:
       - /opt/solr/server/solr/configsets/lbbs
     networks:
       - app-network
-    mem_limit: 512M
+    mem_limit: 768M
 
   apache:
     image: leafok/lbbs-apache:combo
@@ -78,7 +78,6 @@ services:
     volumes:
       - www-data:/var/www/html
       - php-sessions:/var/lib/php/sessions
-      - apache-logs:/usr/local/apache2/logs
     depends_on:
       mysql:
         condition: service_healthy

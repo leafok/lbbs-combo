@@ -44,6 +44,8 @@ docker compose up -d
 The database is pre-loaded with sample data. The test account is `sysop` with the
 temporary password `3anzHaNg`, which must be changed upon the first login.
 Anonymous access is available with the user name `guest` on SSH and Telnet.
+No articles are pre-loaded, so the Solr index stays empty until an article is
+posted and exported.
 
 ### Update Solr data from database, on demand or periodically
 ```bash

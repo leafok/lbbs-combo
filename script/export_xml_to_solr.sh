@@ -20,7 +20,7 @@ while IFS= read -r file; do
 	[ -n "$file" ] || continue
 
 	echo "$file"
-	if ! curl --fail --silent --show-error "$solr_update_url" \
+	if ! curl --fail --silent --show-error --max-time 60 "$solr_update_url" \
 			-X POST -H 'Content-type:text/xml' \
 			--data-binary "@${export_dir}/${file}.xml"; then
 		echo "Solr update failed for article ${file}!" >&2

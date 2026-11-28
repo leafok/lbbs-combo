@@ -4,8 +4,8 @@ FROM solr:9.11 AS base
 FROM solr:9.11-slim
 
 # The slim image does not ship the analysis-extras module, whose SmartChinese
-# analyzer is required by the lbbs configset. The jar is loaded by the <lib>
-# directive in solr-config/conf/solrconfig.xml.
+# analyzer is required by the lbbs configset. Solr puts /opt/solr/lib on its
+# classpath, so copying the module's jar there is enough.
 COPY --from=base /opt/solr/modules/analysis-extras/lib/lucene-analysis-smartcn-*.jar /opt/solr/lib/
 
 # Copy custom Solr configuration
