@@ -102,6 +102,12 @@ services:
       - bbsd-var:/usr/local/lbbs/var
       - bbsd-log:/usr/local/lbbs/log
       - bbsd-utils-conf:/usr/local/lbbs/utils/conf
+    environment:
+      # The terminal server renders dates with localtime(), so the container
+      # timezone has to match db_timezone in conf/bbsd.conf (+08:00) and the
+      # web site timezone (Asia/Shanghai), otherwise every date shown on the
+      # terminal is 8 hours earlier than the same date on the web page.
+      TZ: Asia/Shanghai
     depends_on:
       mysql:
         condition: service_healthy
@@ -124,6 +130,9 @@ services:
       - bbsd-var:/usr/local/lbbs/var
       - bbsd-log:/usr/local/lbbs/log
       - bbsd-utils-conf:/usr/local/lbbs/utils/conf
+    environment:
+      # Keep it consistent with bbsd-prepare and the site/database timezone
+      TZ: Asia/Shanghai
     depends_on:
       bbsd-prepare:
         condition: service_completed_successfully

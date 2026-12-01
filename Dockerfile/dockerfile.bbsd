@@ -35,6 +35,10 @@ RUN apt-get update && apt-get install -y \
 
 # Copy the custom configuration file
 COPY ./lbbs/Dockerfile/php.ini /usr/local/etc/php/php.ini
+# Ubuntu's php-cli reads /etc/php/<version>/cli/php.ini, so the file above is
+# ignored unless PHPRC points at its directory. The scan dir for the packaged
+# extensions is still used, only the main php.ini is replaced.
+ENV PHPRC=/usr/local/etc/php
 
 COPY --from=builder /usr/local/lbbs /usr/local/lbbs
 

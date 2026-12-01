@@ -793,7 +793,6 @@ CREATE TABLE `user_online` (
 
 LOCK TABLES `user_online` WRITE;
 /*!40000 ALTER TABLE `user_online` DISABLE KEYS */;
-INSERT INTO `user_online` VALUES ('ffd4a4758caf718d736a4c9143fd429c',0,'172.19.0.1','WWW','2026-01-06 19:23:59','2026-01-06 19:30:01');
 /*!40000 ALTER TABLE `user_online` ENABLE KEYS */;
 UNLOCK TABLES;
 
