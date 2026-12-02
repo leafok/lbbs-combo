@@ -92,6 +92,14 @@ docker volume rm lbbs-combo_www-data
 docker compose up -d
 ```
 
+The terminal server has no such caveat: `/usr/local/lbbs/bin/bbsd` comes from the
+image alone, so rebuilding it is enough to upgrade.
+
+```bash
+docker compose build bbsd-prepare
+docker compose up -d --force-recreate bbsd
+```
+
 ## Copyright
 
 Copyright (C) 2001-2026 Leaflet <leaflet@leafok.com>

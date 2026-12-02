@@ -86,6 +86,13 @@ docker volume rm lbbs-combo_www-data
 docker compose up -d
 ```
 
+终端服务器没有上述问题：`/usr/local/lbbs/bin/bbsd` 只来自镜像，重新构建即可升级。
+
+```bash
+docker compose build bbsd-prepare
+docker compose up -d --force-recreate bbsd
+```
+
 ## 版权
 
 版权所有 (C) 2001-2026 Leaflet <leaflet@leafok.com>
