@@ -3,11 +3,19 @@ set -eu
 
 DOCKERHUB_PLATFORMS="${DOCKERHUB_PLATFORMS:-linux/amd64}"
 RUN_PLATFORM="${RUN_PLATFORM:-linux/amd64}"
+# A docker-container builder has its own resolver and ignores the daemon's
+# registry-mirrors, so the mirror list has to be handed to it at creation.
+BUILDKIT_CONFIG="${BUILDKIT_CONFIG:-$HOME/.config/buildkit/buildkitd.toml}"
 
 git submodule update --init --recursive
 
 if ! docker buildx ls | grep -q multi-platform-builder; then
-    docker buildx create --use --name multi-platform-builder --platform="$DOCKERHUB_PLATFORMS"
+    if [ -f "$BUILDKIT_CONFIG" ]; then
+        docker buildx create --use --name multi-platform-builder \
+            --platform="$DOCKERHUB_PLATFORMS" --config="$BUILDKIT_CONFIG"
+    else
+        docker buildx create --use --name multi-platform-builder --platform="$DOCKERHUB_PLATFORMS"
+    fi
 else
     docker buildx use multi-platform-builder
 fi
