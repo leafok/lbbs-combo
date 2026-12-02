@@ -59,6 +59,33 @@ docker compose down
 docker compose down -v
 ```
 
+## 升级
+
+`sql/db_import.sql` 只在 `mysql-data` 卷为空时执行初始化，已有数据库不会自动变更表结构。
+网页列表现在依赖下面的复合索引，其中一个查询显式使用 `FORCE INDEX (bbs_mixed)`，
+未升级的数据库会在回复列表报 `Key 'bbs_mixed' doesn't exist`。可在线执行变更：
+
+```bash
+docker compose exec -T mysql sh -c 'mysql -u lbbs -p"$MYSQL_PASSWORD" lbbs' <<'SQL'
+ALTER TABLE `bbs`
+  ADD INDEX `bbs_list` (`SID`, `TID`, `ontop` DESC, `sub_dt` DESC),
+  ADD INDEX `bbs_recent` (`SID`, `sub_dt`),
+  ADD INDEX `bbs_mixed` (`SID`, `ontop` DESC, `sub_dt` DESC),
+  DROP INDEX `SID`,
+  ALGORITHM = INPLACE, LOCK = NONE;
+SQL
+```
+
+`/var/www/html` 下的应用文件位于共享的 `www-data` 卷中，Docker 只在该卷首次创建时
+从镜像写入内容，因此重新构建或拉取镜像后，已有卷仍是旧代码。刷新该卷会丢失其中保存的
+上传文件与页面缓存：
+
+```bash
+docker compose down
+docker volume rm lbbs-combo_www-data
+docker compose up -d
+```
+
 ## 版权
 
 版权所有 (C) 2001-2026 Leaflet <leaflet@leafok.com>
