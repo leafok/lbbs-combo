@@ -511,7 +511,8 @@ CREATE TABLE `send_pass_log` (
   `dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `ip` varchar(20) NOT NULL DEFAULT '',
   PRIMARY KEY (`ID`),
-  KEY `UID` (`UID`)
+  KEY `UID` (`UID`),
+  KEY `dt` (`dt`,`ip`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -623,7 +624,7 @@ CREATE TABLE `user_list` (
   `UID` mediumint NOT NULL AUTO_INCREMENT,
   `username` varchar(20) NOT NULL DEFAULT '',
   `password` varchar(64) NOT NULL DEFAULT '',
-  `temp_password` varchar(64) NOT NULL DEFAULT '',
+  `temp_password` varchar(64) NOT NULL,
   `enable` tinyint unsigned NOT NULL DEFAULT '1',
   `verified` tinyint unsigned NOT NULL DEFAULT '0',
   `p_login` tinyint unsigned NOT NULL DEFAULT '1',
