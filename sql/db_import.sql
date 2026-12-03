@@ -145,15 +145,11 @@ CREATE TABLE `bbs` (
   PRIMARY KEY (`AID`),
   UNIQUE KEY `CID` (`CID`),
   KEY `UID` (`UID`),
-  KEY `reply_count` (`reply_count`),
-  KEY `last_reply_dt` (`last_reply_dt`),
-  KEY `view_count` (`view_count`),
   KEY `sub_dt` (`sub_dt`),
-  KEY `title` (`title`(10)),
-  KEY `old_SID` (`old_SID`),
   KEY `bbs_list` (`SID`, `TID`, `ontop` DESC, `sub_dt` DESC),
   KEY `bbs_recent` (`SID`, `sub_dt`),
   KEY `bbs_mixed` (`SID`, `ontop` DESC, `sub_dt` DESC),
+  KEY `bbs_cover` (`SID`, `TID`, `visible`, `title`),
   KEY `TID` (`TID`),
   KEY `last_reply_UID` (`last_reply_UID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -62,44 +62,6 @@ docker compose down
 docker compose down -v
 ```
 
-## Upgrade
-
-`sql/db_import.sql` only initializes an empty `mysql-data` volume, so an existing
-database keeps its old schema. The web listing now expects the composite indexes
-below and one query selects `FORCE INDEX (bbs_mixed)`, so an un-migrated database
-fails the reply listing with `Key 'bbs_mixed' doesn't exist`. Apply the change
-online instead:
-
-```bash
-docker compose exec -T mysql sh -c 'mysql -u lbbs -p"$MYSQL_PASSWORD" lbbs' <<'SQL'
-ALTER TABLE `bbs`
-  ADD INDEX `bbs_list` (`SID`, `TID`, `ontop` DESC, `sub_dt` DESC),
-  ADD INDEX `bbs_recent` (`SID`, `sub_dt`),
-  ADD INDEX `bbs_mixed` (`SID`, `ontop` DESC, `sub_dt` DESC),
-  DROP INDEX `SID`,
-  ALGORITHM = INPLACE, LOCK = NONE;
-SQL
-```
-
-The application under `/var/www/html` is stored in the shared `www-data` volume,
-which Docker seeds from the image only when the volume is created. Rebuilding or
-pulling an image therefore leaves an existing volume running the old code. To
-refresh it, with the loss of uploaded files and cached pages held in that volume:
-
-```bash
-docker compose down
-docker volume rm lbbs-combo_www-data
-docker compose up -d
-```
-
-The terminal server has no such caveat: `/usr/local/lbbs/bin/bbsd` comes from the
-image alone, so rebuilding it is enough to upgrade.
-
-```bash
-docker compose build bbsd-prepare
-docker compose up -d --force-recreate bbsd
-```
-
 ## Copyright
 
 Copyright (C) 2001-2026 Leaflet <leaflet@leafok.com>
