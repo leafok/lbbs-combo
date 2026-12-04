@@ -11,6 +11,10 @@
 **/.github
 **/.vscode
 
+# leafok_bbs/www is the separate fenglin_www site. Nothing in any image reads it,
+# so a stray nested checkout must not reach the build context either.
+leafok_bbs/www/
+
 # Not required to build any image
 build.sh
 docker-compose.yml
