@@ -7,7 +7,7 @@ RUN_PLATFORM="${RUN_PLATFORM:-linux/amd64}"
 # registry-mirrors, so the mirror list has to be handed to it at creation.
 BUILDKIT_CONFIG="${BUILDKIT_CONFIG:-$HOME/.config/buildkit/buildkitd.toml}"
 
-git submodule update --init --recursive
+git submodule update --init
 
 if ! docker buildx ls | grep -q multi-platform-builder; then
     if [ -f "$BUILDKIT_CONFIG" ]; then

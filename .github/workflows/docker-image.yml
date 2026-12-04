@@ -38,7 +38,8 @@ jobs:
     - name: Checkout repository and submodules
       uses: actions/checkout@v6
       with:
-        submodules: recursive
+        # Not recursive: leafok_bbs/www is the separate fenglin_www site and no image reads it
+        submodules: true
         # .dockerignore keeps .git out of every build context and the metadata below is
         # read from the event, so neither the repository nor the submodules need history
         fetch-depth: 1
