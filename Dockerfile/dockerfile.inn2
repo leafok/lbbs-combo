@@ -1,0 +1,52 @@
+# INN 2 as the demo Usenet peer for the innbbsd bridge.
+FROM debian:trixie-slim
+
+# inn2 brings innd, nnrpd, ctlinnd and the nntpsend/innxmit batcher; inn2-inews
+# brings inews and, unlike on a server install, owns /etc/news/inn.conf itself.
+# msmtp-mta is installed first only to satisfy inn2's "default-mta" dependency:
+# without it apt drags exim4 into the image, and inn.conf.overrides sends mail to
+# /bin/true anyway.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    msmtp-mta inn2 inn2-inews \
+    && rm -rf /var/lib/apt/lists/*
+
+# Debian keeps the news configuration flat in /etc/news, so the drop-ins are staged in
+# a scratch directory first. inn.conf is edited key by key rather than appended to:
+# a repeated parameter is a hard error for innd ("duplicate parameter organization"),
+# and the packaged file carries Debian's own pathnews and friends. Each value is read
+# back with innconfval in the same loop, so a key that is spelled differently from the
+# packaged one fails the build instead of surfacing as a running server with defaults.
+COPY ./conf/inn2/ /tmp/inn2-conf/
+RUN set -eu; \
+    while IFS= read -r line; do \
+        case "$line" in ''|'#'*) continue ;; esac; \
+        key=$(printf '%s' "${line%%:*}" | tr -d ' \t'); \
+        val=$(printf '%s' "${line#*:}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'); \
+        if grep -q "^${key}:" /etc/news/inn.conf; then \
+            sed -i "s|^${key}:.*|${key}: ${val}|" /etc/news/inn.conf; \
+        else \
+            printf '%s: %s\n' "$key" "$val" >> /etc/news/inn.conf; \
+        fi; \
+        got=$(su news -s /bin/sh -c "/usr/lib/news/bin/innconfval ${key}"); \
+        want=$(printf '%s' "$val" | sed -e 's/^"//' -e 's/"$//'); \
+        if [ "$got" != "$want" ]; then \
+            echo "inn.conf: ${key} reads back as '${got}', expected '${want}'" >&2; \
+            exit 1; \
+        fi; \
+    done < /tmp/inn2-conf/inn.conf.overrides
+
+# The other three replace the shipped file: newsfeeds, nntpsend.ctl and incoming.conf
+# are all read by innd itself. readers.conf is deliberately left alone - every
+# connection in this demo is listed in incoming.conf and therefore handled by innd in
+# transit mode, so nnrpd is never spawned and no reader policy is consulted. cp keeps
+# the owner and mode of the file it overwrites.
+RUN cp /tmp/inn2-conf/newsfeeds /etc/news/newsfeeds \
+    && cp /tmp/inn2-conf/nntpsend.ctl /etc/news/nntpsend.ctl \
+    && cp /tmp/inn2-conf/incoming.conf /etc/news/incoming.conf \
+    && rm -rf /tmp/inn2-conf \
+    && su news -s /bin/sh -c '/usr/lib/news/bin/innd -s'
+
+COPY ./script/inn2_start.sh /usr/local/bin/inn2_start.sh
+RUN chmod 755 /usr/local/bin/inn2_start.sh
+
+CMD [ "/usr/local/bin/inn2_start.sh" ]

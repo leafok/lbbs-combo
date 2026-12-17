@@ -395,6 +395,29 @@ CREATE TABLE `innd_access` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Dumping data for table `innd_access`
+--
+
+LOCK TABLES `innd_access` WRITE;
+/*!40000 ALTER TABLE `innd_access` DISABLE KEYS */;
+-- The demo peer is the `inn2` service, pinned to 172.30.100.3 on the `news-net`
+-- network in docker-compose.yml. This one row serves both directions:
+-- inbound  - innbbsd_passive.c matches the connecting source address against `ip`
+--            exactly ("WHERE ip = ? AND enable = 1"), and `ihave` = 1 is what lets
+--            that peer stream CHECK/IHAVE/TAKETHIS into innd_port (7777 by default).
+-- outbound - `ip` is the connect target, and innbbsd resolves it with inet_pton
+--            (AF_INET) only, so a container name would never work here. Hence the
+--            static address. `port` 0 falls back to news_port, whose default is 119.
+-- `use_ihave` = 1 with `use_post` = 0 keeps the transfer on IHAVE: the send path
+-- prefers IHAVE whenever both flags are set, and pull_groups skips peers without
+-- use_post, so no MODE READER session is opened at all.
+-- `control` stays 0: no query reads innd_access.control, inbound `Control: cancel`
+-- is handled from the article header regardless of this column.
+INSERT INTO `innd_access` (`ID`,`ip`,`server`,`port`,`use_post`,`use_ihave`,`control`,`ihave`,`enable`,`comment`) VALUES (1,'172.30.100.3','inn2',0,0,1,0,1,1,'INN 2 demo peer, IHAVE in both directions');
+/*!40000 ALTER TABLE `innd_access` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `innd_conf`
 --
 
@@ -422,6 +445,27 @@ CREATE TABLE `innd_conf` (
   KEY `out` (`out`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `innd_conf`
+--
+
+LOCK TABLES `innd_conf` WRITE;
+/*!40000 ALTER TABLE `innd_conf` DISABLE KEYS */;
+-- Maps the Test section (SID 2, sname `Test`) onto the `inn2` peer, in both
+-- directions, over the group name both sides use:
+-- outbound - the send path looks the peer up with "SELECT server FROM innd_conf
+--            WHERE SID = ? AND `out` = 1", so `server` has to equal the
+--            innd_access.server string above.
+-- inbound  - a streamed article is routed by "`in` = 1 AND server = <peer name> AND
+--            newsgroup IN (<Newsgroups>)", so inn2 must feed exactly this group.
+-- `passive_mode` = 1 means the bridge never runs an active GROUP/HEAD/BODY pull for
+-- the group; every article arrives on the innd_port stream instead. `cancel` = 0
+-- drops the cancel-only sweep for it as well (innd_conf is what preflight requires
+-- at least one row of, see innbbsd_main.c).
+INSERT INTO `innd_conf` (`ID`,`newsgroup`,`server`,`SID`,`in`,`out`,`passive_mode`,`cancel`) VALUES (1,'cn.bbs.test','inn2',2,1,1,1,0);
+/*!40000 ALTER TABLE `innd_conf` ENABLE KEYS */;
+UNLOCK TABLES;
 
 --
 -- Table structure for table `innd_log`

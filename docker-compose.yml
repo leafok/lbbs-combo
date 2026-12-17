@@ -140,9 +140,68 @@ services:
       - app-network
     command: [ "/usr/local/lbbs/bin/bbsd", "-f" ]
 
+  # The NNTP bridge is a separate binary and a separate container: bbsd never loads
+  # the innd code, so the news link can be stopped without dropping the terminal.
+  # It reads the same conf/bbsd.conf, where the innd_* keys keep their defaults
+  # (innd_port 7777, innd_uid 2333, news_port 119, innd_interval 60).
+  innbbsd:
+    image: leafok/lbbs-innbbsd:combo
+    platform: ${RUN_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile/dockerfile.innbbsd
+    ports:
+      # The bridge's passive listener, also reachable from the host so an INN
+      # running there can feed it with nntpsend.
+      - "7777:7777"
+    volumes:
+      # Only these two: load_conf reads conf/bbsd.conf and log_begin opens
+      # log/innbbsd.log with fopen(..., "a"), which does not create the directory.
+      # The data and var trees belong to the terminal server, and the trie pool the
+      # bridge allocates goes to /dev/shm under a hashed name (include/shm_name.h).
+      - bbsd-conf:/usr/local/lbbs/conf
+      - bbsd-log:/usr/local/lbbs/log
+    environment:
+      # Inbound articles are stored with the database timestamps, so the bridge has
+      # to agree with db_timezone and the web site like bbsd does.
+      TZ: Asia/Shanghai
+    depends_on:
+      bbsd-prepare:
+        condition: service_completed_successfully
+    networks:
+      app-network:
+      news-net:
+        ipv4_address: 172.30.100.2
+    command: [ "/usr/local/lbbs/bin/innbbsd", "-f" ]
+
+  # Demo peer: INN 2 carries the cn.bbs.test group that innd_conf maps to the Test
+  # section, feeds it to the bridge through nntpsend/innxmit, and accepts the
+  # bridge's IHAVE posts on 119. Port 119 stays unpublished because a news server on
+  # the host would already own it.
+  inn2:
+    image: leafok/lbbs-inn2:combo
+    platform: ${RUN_PLATFORM:-linux/amd64}
+    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile/dockerfile.inn2
+    networks:
+      news-net:
+        ipv4_address: 172.30.100.3
+
 networks:
   app-network:
     driver: bridge
+  # The news link between the bridge and its demo peer gets its own network with a
+  # fixed range. innd_access.ip has to name inn2 exactly: innbbsd matches an inbound
+  # connection against the column and uses the same value as the outbound connect
+  # target through inet_pton, so neither a service name nor a drifting address works.
+  news-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.100.0/24
 
 volumes:
   mysql-data:

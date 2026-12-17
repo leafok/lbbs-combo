@@ -1,0 +1,32 @@
+# Demo values for /etc/news/inn.conf, one "key: value" per line.
+#
+# The packaged file has to keep its Debian-specific settings (pathnews and the rest),
+# and inn.conf rejects a repeated parameter outright - innd reports
+# "duplicate parameter <key>" and refuses the file - so these are substituted into
+# the existing lines by Dockerfile/dockerfile.inn2 instead of being appended.
+#
+# organization  appears in the Organization header of every article the peer feeds
+#               out; innbbsd's SELF rule compares it against bbs_name, so it must
+#               not be the BBS's own name.
+# pathhost      the identity this server writes first in the Path header.
+# domain        appended to bare hostnames; without it INN calls itself
+#               "fully qualified hostname not found" while building history.
+# mta / mailcmd no transport in the demo, so notices go nowhere instead of
+#               failing against a sendmail that is not installed.
+# enableoverview innd only needs the active and history databases for a two-way
+#               IHAVE/stream feed; skipping the ovserver process keeps one fewer
+#               daemon in the container.
+# verifygroups  the group is created at startup, and articles arriving from the
+#               bridge carry a Date as old as the BBS post.
+# artcutoff     0 suppresses the age check entirely (see innd(8) -c).
+#
+# A value with spaces has to be quoted, or the parser stops at the second word:
+# inn.conf(5) reports "parse error: saw string, expecting semicolon or newline".
+organization: "INN2 demo peer"
+pathhost: news.demo
+domain: demo.local
+mta: /bin/true
+mailcmd: /bin/true
+enableoverview: false
+verifygroups: false
+artcutoff: 0

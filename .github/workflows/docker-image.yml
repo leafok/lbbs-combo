@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: [solr, apache, php, bbsd]
+        image: [solr, apache, php, bbsd, innbbsd, inn2]
         arch: [amd64, arm64]
 
     steps:
@@ -63,7 +63,7 @@ jobs:
         push: false
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
-        # scope keeps the eight builds from evicting each other out of one shared cache
+        # scope keeps the twelve builds from evicting each other out of one shared cache
         cache-from: type=gha,scope=${{ matrix.image }}-${{ matrix.arch }}
         cache-to: type=gha,mode=max,scope=${{ matrix.image }}-${{ matrix.arch }}
 

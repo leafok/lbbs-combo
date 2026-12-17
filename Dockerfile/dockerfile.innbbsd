@@ -1,0 +1,55 @@
+# The NNTP bridge runs as its own image so the demo can start, stop and pin it
+# independently of the terminal server, even though both come from one source tree.
+# Stage for Build
+FROM ubuntu:26.04 AS builder
+
+# The instruction is kept byte-identical to dockerfile.bbsd: the layer is then
+# shared between the two builds instead of downloading the toolchain twice.
+RUN apt-get update && apt-get install -y \
+    gcc make gdb autoconf automake libtool pkg-config \
+    libssh-dev libpcre2-dev libmariadb-dev libsystemd-dev systemd-dev \
+    php-cli php-mysql \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY ./lbbs /home/lbbs_src
+WORKDIR /home/lbbs_src
+
+# Only utils/innbbsd is compiled and installed: it carries the src/*.c files it
+# needs in innbbsd_SOURCES, so the terminal server itself is not built here.
+RUN autoreconf --install --force
+RUN ./configure --prefix=/usr/local/lbbs \
+    && make -C utils/innbbsd install
+
+# Stage for Runtime
+FROM ubuntu:26.04
+
+# innbbsd_main refuses to start when setlocale(LC_ALL, "en_US.UTF-8") fails, so the
+# locale has to be generated, not just exported. Unlike bbsd, no openssh-client: the
+# bridge never spawns anything (no popen/system in utils/innbbsd) and no php: the
+# utils/*.php scripts belong to the terminal server.
+RUN apt-get update && apt-get install -y locales \
+    && sed -i -e 's/# en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/' /etc/locale.gen \
+    && locale-gen \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV LANG=en_US.UTF-8
+ENV LANGUAGE=en_US:en
+ENV LC_ALL=en_US.UTF-8
+
+RUN apt-get update && apt-get install -y \
+    libssh-4 libpcre2-8-0 libmariadb3 libsystemd0 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /usr/local/lbbs /usr/local/lbbs
+
+# Same configuration file as the terminal server: load_conf(CONF_BBSD) reads
+# bbsd.conf, and the innd_* keys keep their compiled defaults there. Nothing else
+# from the bbsd image is needed - badwords.conf, bbsnet.conf and data/*.txt are only
+# referenced by net_server.c, bbs_net.c, data_file_mgr.c, bbs_main.c, login.c and
+# menu_proc.c, none of which is in innbbsd_SOURCES, and the bridge never spawns a
+# helper, so it needs neither the utils/conf database file nor php.
+COPY ./conf/bbsd.conf /usr/local/lbbs/conf/bbsd.conf
+
+WORKDIR /usr/local/lbbs
+
+CMD [ "/usr/local/lbbs/bin/innbbsd", "-f" ]

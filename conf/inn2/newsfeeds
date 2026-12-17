@@ -1,0 +1,22 @@
+# News feeds for the lbbs-combo demo peer.
+#
+# The first ME entry is mandatory (newsfeeds(5)); "ME:::" declares no exclusion
+# patterns and no default subscription list, so only the explicit site patterns
+# below are ever fed.
+
+ME:::
+
+# File feed for nntpsend(8): one line per article with the storage API token and
+# the Message-ID, written to /var/spool/news/outgoing/innbbsd. This is the inbound
+# half of the bridge (innbbsd answers MODE STREAM/CHECK/IHAVE/TAKETHIS on innd_port).
+#
+# The group is the same one innd_conf maps to the BBS Test section. An article the
+# bridge pushes in is not queued back out: measured with the demo stack, the article
+# the bridge IHAVE-d from peer innbbsd produced no "begin innbbsd" line in nntpsend's
+# output, while an article carrying the identical Path, Newsgroups and Organization
+# but injected from the loopback peer was fed and answered "437 I already have it".
+# The difference is the arrival site, not the Path header, so no exclusion pattern is
+# needed here. That 437 is the bridge's own SELF rule (innbbsd_ingest returns
+# INNBBSD_INGEST_SELF because Organization equals bbs_name) and it is what stops a
+# BBS-origin article that reaches this peer from somewhere else.
+innbbsd:cn.bbs.test:Tf,Wnm:
