@@ -31,7 +31,7 @@ CREATE TABLE `admin_config` (
   `major` tinyint unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`AID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -56,7 +56,7 @@ CREATE TABLE `article_favorite` (
   `AID` int NOT NULL,
   PRIMARY KEY (`UID`,`AID`),
   KEY `AID` (`AID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -93,7 +93,7 @@ CREATE TABLE `ban_user_list` (
   KEY `SID` (`SID`),
   KEY `day` (`day`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -152,7 +152,7 @@ CREATE TABLE `bbs` (
   KEY `bbs_cover` (`SID`, `TID`, `visible`, `title`),
   KEY `TID` (`TID`),
   KEY `last_reply_UID` (`last_reply_UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -183,7 +183,7 @@ CREATE TABLE `bbs_article_op` (
   KEY `AID` (`AID`),
   KEY `UID` (`UID`),
   KEY `type` (`type`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -208,7 +208,7 @@ CREATE TABLE `bbs_content` (
   `content` longtext,
   PRIMARY KEY (`CID`),
   KEY `AID` (`AID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -240,7 +240,7 @@ CREATE TABLE `bbs_msg` (
   PRIMARY KEY (`MID`),
   KEY `fromUID` (`fromUID`),
   KEY `toUID` (`toUID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -274,7 +274,7 @@ CREATE TABLE `email` (
   `error_msg` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`ID`),
   KEY `complete` (`complete`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -295,15 +295,15 @@ DROP TABLE IF EXISTS `ex_dir`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `ex_dir` (
   `FID` mediumint NOT NULL AUTO_INCREMENT,
-  `dir` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
-  `name` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
+  `dir` varchar(255) CHARACTER SET utf8mb4 DEFAULT NULL,
+  `name` varchar(50) CHARACTER SET utf8mb4 DEFAULT NULL,
   `SID` smallint NOT NULL DEFAULT '0',
   `enable` tinyint unsigned NOT NULL DEFAULT '0',
   `dt` datetime DEFAULT NULL,
   PRIMARY KEY (`FID`),
   KEY `SID` (`SID`),
   KEY `dir` (`dir`(50))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -327,7 +327,7 @@ CREATE TABLE `ex_file` (
   `FID` smallint NOT NULL DEFAULT '0',
   PRIMARY KEY (`AID`),
   KEY `FID` (`FID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -353,7 +353,7 @@ CREATE TABLE `friend_list` (
   PRIMARY KEY (`ID`),
   KEY `fUID` (`fUID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -363,6 +363,116 @@ CREATE TABLE `friend_list` (
 LOCK TABLES `friend_list` WRITE;
 /*!40000 ALTER TABLE `friend_list` DISABLE KEYS */;
 /*!40000 ALTER TABLE `friend_list` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- NNTP bridge (innbbsd >= 2.0.0). The four tables are optional at runtime:
+-- bbsd.conf.default keeps news_server empty and innd_port 0, so the bridge stays
+-- disabled until it is configured. DDL follows leafok_bbs TODO/sql/2026-12-13_innd_tables.sql.
+--
+
+--
+-- Table structure for table `innd_access`
+--
+
+DROP TABLE IF EXISTS `innd_access`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `innd_access` (
+  `ID` smallint unsigned NOT NULL AUTO_INCREMENT,
+  `ip` varchar(45) NOT NULL DEFAULT '' COMMENT 'IPv4/IPv6 精确匹配',
+  `server` varchar(50) NOT NULL DEFAULT '' COMMENT '该对端所属上游名',
+  `port` smallint unsigned NOT NULL DEFAULT '0' COMMENT '出站连接端口，0 用 news_port',
+  `use_post` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '作为出站目标时用 POST',
+  `use_ihave` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '作为出站目标时用 IHAVE',
+  `control` tinyint unsigned NOT NULL DEFAULT '0',
+  `ihave` tinyint unsigned NOT NULL DEFAULT '0',
+  `enable` tinyint unsigned NOT NULL DEFAULT '1',
+  `comment` varchar(120) NOT NULL DEFAULT '',
+  PRIMARY KEY (`ID`),
+  KEY `ip` (`ip`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `innd_conf`
+--
+
+DROP TABLE IF EXISTS `innd_conf`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `innd_conf` (
+  `ID` int unsigned NOT NULL AUTO_INCREMENT,
+  `newsgroup` varchar(255) NOT NULL DEFAULT '',
+  `server` varchar(50) NOT NULL DEFAULT '' COMMENT '上游名，与 innd_access.server 对应',
+  `SID` smallint NOT NULL DEFAULT '0',
+  `in` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '1=接受入站',
+  `out` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '1=允许出站',
+  `passive_mode` tinyint unsigned NOT NULL DEFAULT '1' COMMENT '1=只由 7777 被动喂，0=主动 GROUP/HEAD/BODY 拉',
+  `cancel` tinyint unsigned NOT NULL DEFAULT '0' COMMENT '1=接受 Control: cancel',
+  `last_in_art_id` int unsigned NOT NULL DEFAULT '0',
+  `last_in_msg_id` varchar(255) NOT NULL DEFAULT '',
+  `last_in_dt` datetime DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  KEY `newsgroup` (`newsgroup`),
+  KEY `server` (`server`),
+  KEY `server_newsgroup` (`server`,`newsgroup`),
+  KEY `SID` (`SID`),
+  KEY `in` (`in`),
+  KEY `out` (`out`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `innd_log`
+--
+
+DROP TABLE IF EXISTS `innd_log`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `innd_log` (
+  `ID` int unsigned NOT NULL AUTO_INCREMENT,
+  `msg_id` varchar(255) NOT NULL DEFAULT '',
+  `SID` smallint NOT NULL DEFAULT '0',
+  `server` varchar(50) NOT NULL DEFAULT '' COMMENT '入站来源 / 出站目标上游',
+  `AID` int NOT NULL DEFAULT '0',
+  `dir` enum('I','O') NOT NULL DEFAULT 'I',
+  `code` smallint NOT NULL DEFAULT '0' COMMENT '0=待发/未确认，240=成功，其余为远端返回码',
+  `attempts` tinyint unsigned NOT NULL DEFAULT '0',
+  `dt` datetime DEFAULT NULL,
+  PRIMARY KEY (`ID`),
+  UNIQUE KEY `server_msg` (`server`,`msg_id`),
+  KEY `dir_code` (`dir`,`code`),
+  KEY `SID` (`SID`),
+  KEY `AID` (`AID`),
+  KEY `dt` (`dt`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `innd_state`
+--
+
+DROP TABLE IF EXISTS `innd_state`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `innd_state` (
+  `ID` tinyint unsigned NOT NULL DEFAULT '1',
+  `last_op_mid` int unsigned NOT NULL DEFAULT '0',
+  `last_run_dt` datetime DEFAULT NULL,
+  `last_error` varchar(120) NOT NULL DEFAULT '',
+  PRIMARY KEY (`ID`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `innd_state`
+--
+
+LOCK TABLES `innd_state` WRITE;
+/*!40000 ALTER TABLE `innd_state` DISABLE KEYS */;
+INSERT INTO `innd_state` (`ID`, `last_op_mid`) VALUES (1,0);
+/*!40000 ALTER TABLE `innd_state` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -380,7 +490,7 @@ CREATE TABLE `section_class` (
   `sort_order` smallint NOT NULL DEFAULT '10',
   PRIMARY KEY (`CID`),
   KEY `sort_order` (`sort_order`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -427,7 +537,7 @@ CREATE TABLE `section_config` (
   KEY `sort_order` (`sort_order`),
   KEY `read_user_level` (`read_user_level`),
   KEY `sname` (`sname`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -453,7 +563,7 @@ CREATE TABLE `section_favorite` (
   `SID` smallint NOT NULL DEFAULT '0',
   PRIMARY KEY (`ID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -485,7 +595,7 @@ CREATE TABLE `section_master` (
   PRIMARY KEY (`MID`),
   KEY `SID` (`SID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -513,7 +623,7 @@ CREATE TABLE `send_pass_log` (
   PRIMARY KEY (`ID`),
   KEY `UID` (`UID`),
   KEY `dt` (`dt`,`ip`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -545,7 +655,7 @@ CREATE TABLE `upload_file` (
   KEY `check` (`check`),
   KEY `UID` (`UID`),
   KEY `ref_AID` (`ref_AID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -572,7 +682,7 @@ CREATE TABLE `user_err_login_log` (
   `login_ip` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`ID`),
   KEY `login_dt` (`login_dt`,`login_ip`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -601,7 +711,7 @@ CREATE TABLE `user_life_log` (
   PRIMARY KEY (`ID`),
   KEY `set_UID` (`set_UID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -634,7 +744,7 @@ CREATE TABLE `user_list` (
   UNIQUE KEY `username` (`username`),
   KEY `verified` (`verified`),
   KEY `enable` (`enable`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -662,7 +772,7 @@ CREATE TABLE `user_login_log` (
   PRIMARY KEY (`ID`),
   KEY `UID` (`UID`),
   KEY `login_dt` (`login_dt`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -693,7 +803,7 @@ CREATE TABLE `user_modify_email_verify` (
   UNIQUE KEY `verify_code` (`verify_code`),
   KEY `UID` (`UID`),
   KEY `complete` (`complete`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -720,7 +830,7 @@ CREATE TABLE `user_modify_log` (
   `complete` tinyint unsigned NOT NULL DEFAULT '0',
   PRIMARY KEY (`MID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -752,7 +862,7 @@ CREATE TABLE `user_nickname` (
   KEY `nickname` (`nickname`),
   KEY `begin_dt` (`begin_dt`),
   KEY `end_dt` (`end_dt`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -783,7 +893,7 @@ CREATE TABLE `user_online` (
   KEY `login_tm` (`login_tm`),
   KEY `UID` (`UID`),
   KEY `last_tm` (`last_tm`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -831,7 +941,7 @@ CREATE TABLE `user_pubinfo` (
   KEY `login_notify_dt` (`login_notify_dt`),
   KEY `exp` (`exp`),
   KEY `last_login_dt` (`last_login_dt`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -859,7 +969,7 @@ CREATE TABLE `user_reginfo` (
   `signup_ip` varchar(20) DEFAULT NULL,
   `memo` mediumtext,
   PRIMARY KEY (`UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -886,7 +996,7 @@ CREATE TABLE `user_score` (
   `exp_left` mediumint NOT NULL DEFAULT '0',
   PRIMARY KEY (`UID`),
   KEY `score` (`score`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -913,7 +1023,7 @@ CREATE TABLE `user_score_log` (
   `dt` datetime DEFAULT NULL,
   PRIMARY KEY (`ID`),
   KEY `UID` (`UID`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -939,7 +1049,7 @@ CREATE TABLE `view_article_log` (
   PRIMARY KEY (`AID`,`UID`),
   UNIQUE KEY `UID` (`UID`,`AID`),
   KEY `dt` (`dt`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -963,7 +1073,7 @@ CREATE TABLE `visit_log` (
   `dt` datetime DEFAULT NULL,
   `ip` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`VID`)
-) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -975,6 +1085,25 @@ LOCK TABLES `visit_log` WRITE;
 INSERT INTO `visit_log` VALUES (1,'2026-01-06 19:23:59','172.19.0.1');
 /*!40000 ALTER TABLE `visit_log` ENABLE KEYS */;
 UNLOCK TABLES;
+
+--
+-- NNTP bridge pseudo author. innbbsd stores inbound articles under this UID; the
+-- value has to match innd_uid in conf/bbsd.conf, whose built-in default is
+-- INND_uid_default = 2333 (lbbs include/bbs.h). The username/nickname of this row are
+-- not what an article shows (bbs.username/bbs.nickname carry it), but the three rows
+-- are required together: view_user.php INNER JOINs user_reginfo and reads birthday as
+-- a date. life = 999 is one of the values login.c treats as never expiring, so the
+-- account cannot be aged out. Kept out of the user_* dump sections above because a
+-- re-dump of those tables would drop it.
+--
+
+SET @innd_uid = 2333;
+INSERT IGNORE INTO `user_list` (`UID`, `username`, `password`, `temp_password`, `enable`, `verified`, `p_login`, `p_post`, `p_msg`)
+VALUES (@innd_uid, 'nntp', '', '', 1, 1, 1, 1, 1);
+INSERT IGNORE INTO `user_pubinfo` (`UID`, `nickname`, `email`, `gender`, `life`, `last_login_dt`)
+VALUES (@innd_uid, 'cn.bbs', 'nntp@bbs.example.com', 'M', 999, NOW());
+INSERT IGNORE INTO `user_reginfo` (`UID`, `name`, `birthday`, `signup_dt`, `signup_ip`)
+VALUES (@innd_uid, 'nntp', '1970-01-01 00:00:00', NOW(), NULL);
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
