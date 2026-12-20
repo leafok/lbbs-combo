@@ -142,6 +142,7 @@ CREATE TABLE `bbs` (
   `gen_ex` tinyint unsigned NOT NULL DEFAULT '0',
   `m_del` tinyint unsigned NOT NULL DEFAULT '0',
   `old_SID` smallint NOT NULL DEFAULT '0',
+  `attachment_count` smallint NOT NULL DEFAULT '0',
   PRIMARY KEY (`AID`),
   UNIQUE KEY `CID` (`CID`),
   KEY `UID` (`UID`),
@@ -229,8 +230,10 @@ DROP TABLE IF EXISTS `bbs_msg`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `bbs_msg` (
   `MID` int NOT NULL AUTO_INCREMENT,
+  `type` enum('private','reply','sysop','mention','like') NOT NULL,
   `fromUID` mediumint NOT NULL DEFAULT '0',
   `toUID` mediumint NOT NULL DEFAULT '0',
+  `subject` varchar(80) NOT NULL,
   `content` longtext,
   `send_dt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `send_ip` varchar(20) NOT NULL DEFAULT '',
