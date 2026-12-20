@@ -61,7 +61,7 @@ docker compose down -v
 
 ## 版权
 
-版权所有 (C) 2001-2026 Leaflet <leaflet@leafok.com>
+版权所有 (C) 2001-2026 Ling YE <leaflet@leafok.com>
 
 ## 许可证
 

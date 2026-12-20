@@ -64,7 +64,7 @@ docker compose down -v
 
 ## Copyright
 
-Copyright (C) 2001-2026 Leaflet <leaflet@leafok.com>
+Copyright (C) 2001-2026 Ling YE <leaflet@leafok.com>
 
 ## License
 
