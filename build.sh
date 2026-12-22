@@ -11,7 +11,16 @@ BUILDKIT_CONFIG="${BUILDKIT_CONFIG:-$HOME/.config/buildkit/buildkitd.toml}"
 # matrices in .github/workflows, so a new image has to be added there as well.
 IMAGES="solr apache php bbsd innbbsd inn2"
 
-git submodule update --init
+# The release source archive ships the two submodules as plain directories and has no
+# git metadata, so there is nothing to update from; a git checkout still has to
+# populate them before the Dockerfiles COPY them.
+if [ -e .git ]; then
+    git submodule update --init
+fi
+if [ ! -f lbbs/configure.ac ] || [ ! -f leafok_bbs/bbs/index.php ]; then
+    echo "lbbs/ or leafok_bbs/ is empty: clone with --recurse-submodules or use the release source archive" >&2
+    exit 1
+fi
 
 if ! docker buildx ls | grep -q multi-platform-builder; then
     if [ -f "$BUILDKIT_CONFIG" ]; then

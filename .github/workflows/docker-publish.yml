@@ -117,3 +117,54 @@ jobs:
           	# attestations pushed for their own digests stay reachable through the new tags
           	docker buildx imagetools create "${args[@]}"
           done
+
+  # The source archives GitHub generates for a tag leave the two submodules as empty
+  # directories, so a tree unpacked from them cannot run build.sh. Attach a second
+  # archive that carries the submodule contents instead; build.sh only runs git
+  # submodule update in a git checkout, so the unpacked archive builds without git.
+  source:
+
+    name: Attach source archive with submodules
+    needs: publish
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v6
+        with:
+          # Not recursive: leafok_bbs/www is the separate fenglin_www site and no image reads it
+          submodules: true
+          fetch-depth: 1
+
+      - name: Verify the submodule trees are populated
+        run: |
+          set -eu
+          git submodule status
+          test -f lbbs/configure.ac
+          test -f leafok_bbs/bbs/index.php
+
+      - name: Pack the source archive
+        run: |
+          set -eu
+          name="lbbs-combo-${GITHUB_REF_NAME}"
+          stage="$RUNNER_TEMP/$name"
+          mkdir -p "$stage"
+          # A submodule's .git is a file pointing into the superproject's .git, so the
+          # exclude strips it as well as the superproject's own .git directory.
+          tar -C "$GITHUB_WORKSPACE" --exclude=.git -cf - . | tar -C "$stage" -xf -
+          tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/$name-src.tar.gz" "$name"
+
+      - name: Attach the source archive to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          # The release is normally created by hand after the tag is pushed; create it
+          # here only when it is still missing so the asset always has somewhere to go.
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/lbbs-combo-${GITHUB_REF_NAME}-src.tar.gz" --clobber
