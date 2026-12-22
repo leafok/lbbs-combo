@@ -350,12 +350,10 @@ DROP TABLE IF EXISTS `friend_list`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `friend_list` (
-  `ID` mediumint NOT NULL AUTO_INCREMENT,
   `UID` mediumint NOT NULL DEFAULT '0',
   `fUID` mediumint NOT NULL DEFAULT '0',
-  PRIMARY KEY (`ID`),
-  KEY `fUID` (`fUID`),
-  KEY `UID` (`UID`)
+  PRIMARY KEY (`UID`,`fUID`),
+  KEY `fUID` (`fUID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
