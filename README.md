@@ -49,7 +49,7 @@ posted and exported.
 
 ### Update Solr data from database, on demand or periodically
 ```bash
-docker compose exec php /usr/local/bin/export_xml_to_solr.sh
+docker compose exec php /var/www/html/scripts/export_xml_to_solr.sh
 ```
 
 ### Stop the application

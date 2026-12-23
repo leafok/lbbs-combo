@@ -46,7 +46,7 @@ docker compose up -d
 
 ### 根据需要或定期从数据库更新 Solr 数据
 ```bash
-docker compose exec php /usr/local/bin/export_xml_to_solr.sh
+docker compose exec php /var/www/html/scripts/export_xml_to_solr.sh
 ```
 
 ### 停止应用程序

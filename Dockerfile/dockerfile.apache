@@ -24,6 +24,8 @@ FROM httpd:2.4
 
 # Copy the custom configuration file
 COPY ./leafok_bbs/Dockerfile/httpd-vhosts.conf /usr/local/apache2/conf/extra/httpd-vhosts.conf
+COPY ./leafok_bbs/Dockerfile/lbbs-entrypoint.sh /usr/local/bin/lbbs-entrypoint.sh
+RUN chmod +x /usr/local/bin/lbbs-entrypoint.sh
 
 # The browser terminal's /wss proxy points at the LBBS WebSocket listener. The value is
 # baked here; override it with --build-arg/compose build args, or mount this file at run time
@@ -37,6 +39,11 @@ RUN printf '%s\n' \
     && sed -i 's/#Include conf\/extra\/httpd-vhosts.conf/Include conf\/extra\/httpd-vhosts.conf/' /usr/local/apache2/conf/httpd.conf \
     && sed -i 's/^#ServerName .*/ServerName localhost/' /usr/local/apache2/conf/httpd.conf
 
+# Copy dependency directories before application files so app edits do not
+# invalidate the larger dependency layers.
+COPY --from=composer_installer /usr/local/composer/vendor /var/www/html/vendor
+COPY --from=node_installer /usr/local/node/node_modules /var/www/html/node_modules
+
 # Copy web application files
 COPY ./leafok_bbs/.htaccess /var/www/html/.htaccess
 COPY ./leafok_bbs/bbs /var/www/html/bbs
@@ -48,22 +55,29 @@ RUN mkdir -p /var/www/html/bbs/cache \
     /var/www/html/bbs/upload \
     /var/www/html/bbs/images/face/upload_photo \
     /var/www/html/conf /var/www/html/stat \
-    /var/www/html/export_xml
+    /var/www/html/export_xml \
+    /var/www/html/gen_ex/attachment \
+    /var/www/html/gen_ex/pack \
+    /var/www/html/gen_ex/static
 
-# Copy the composer binary from the installer stage into your final image
-COPY --from=composer_installer /usr/local/composer/vendor /var/www/html/vendor
-
-# Copy the node modules from the installer stage into your final image
-COPY --from=node_installer /usr/local/node/node_modules /var/www/html/node_modules
-
+# Seed default configuration templates for a fresh conf volume.
 COPY ./conf/db_conn.conf.php /var/www/html/conf/db_conn.conf.php
 COPY ./conf/site.conf.php /var/www/html/conf/site.conf.php
 COPY ./conf/smtp.conf.php /var/www/html/conf/smtp.conf.php
 COPY ./leafok_bbs/TODO/conf/badwords.conf /var/www/html/conf/badwords.conf
 COPY ./leafok_bbs/TODO/conf/deny_reg.conf /var/www/html/conf/deny_reg.conf
 COPY ./conf/solr.conf.php /var/www/html/conf/solr.conf.php
-
+COPY ./conf/solr.conf.sh /var/www/html/conf/solr.conf.sh
 COPY ./data/eula.txt /var/www/html/bbs/doc/eula.txt
+
+# Kept outside the web document root so an entrypoint can refresh runtime
+# volumes that are mounted over /var/www/html/gen_ex without replacing it.
+COPY --chown=www-data:www-data ./leafok_bbs/gen_ex /usr/share/lbbs/gen_ex
 
 # Set ownership to www-data user and group
 RUN chown -R www-data:www-data /var/www/html
+
+# The httpd image has no docker-entrypoint.sh: its stock CMD is already the
+# httpd-foreground script, so only that has to be wrapped by the entrypoint.
+ENTRYPOINT ["/usr/local/bin/lbbs-entrypoint.sh"]
+CMD ["httpd-foreground"]

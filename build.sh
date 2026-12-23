@@ -11,11 +11,16 @@ BUILDKIT_CONFIG="${BUILDKIT_CONFIG:-$HOME/.config/buildkit/buildkitd.toml}"
 # matrices in .github/workflows, so a new image has to be added there as well.
 IMAGES="solr apache php bbsd innbbsd inn2"
 
-# The release source archive ships the two submodules as plain directories and has no
-# git metadata, so there is nothing to update from; a git checkout still has to
-# populate them before the Dockerfiles COPY them.
+# A git checkout may have submodules that are not populated yet; initialise only
+# those. Submodules that already have a working tree are left alone, so a local
+# update that is not committed to the superproject yet is never reset to the
+# recorded commit. The release source archive carries the trees without git
+# metadata, so there is nothing to initialise there either.
 if [ -e .git ]; then
-    git submodule update --init
+    uninit="$(git submodule status | awk 'substr($1, 1, 1) == "-" { print $2 }')"
+    if [ -n "$uninit" ]; then
+        git submodule update --init -- $uninit
+    fi
 fi
 if [ ! -f lbbs/configure.ac ] || [ ! -f leafok_bbs/bbs/index.php ]; then
     echo "lbbs/ or leafok_bbs/ is empty: clone with --recurse-submodules or use the release source archive" >&2
