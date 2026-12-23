@@ -157,14 +157,12 @@ jobs:
           tar -C "$GITHUB_WORKSPACE" --exclude=.git -cf - . | tar -C "$stage" -xf -
           tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/$name-src.tar.gz" "$name"
 
-      - name: Attach the source archive to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          # The release is normally created by hand after the tag is pushed; create it
-          # here only when it is still missing so the asset always has somewhere to go.
-          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-              gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
-          fi
-          gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/lbbs-combo-${GITHUB_REF_NAME}-src.tar.gz" --clobber
+      # Same draft flow as the lbbs build-release and leafok_bbs publish-release
+      # workflows: the release stays a draft, with generated notes, until a
+      # maintainer reviews it and publishes it.
+      - name: Create the draft release with the source archive
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: ${{ runner.temp }}/lbbs-combo-${{ github.ref_name }}-src.tar.gz
