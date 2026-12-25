@@ -61,7 +61,13 @@ docker compose down -v
 
 ## 版权
 
-版权所有 (C) 2001-2026 Ling YE <leaflet@leafok.com>
+本组合包（Dockerfile、docker-compose.yml、sql/、script/、conf/ 及文档）：
+版权所有 (C) 2025-2026 Ling YE <leaflet@leafok.com>
+
+本组合包按原样包含以下子项目，各自保留原有版权声明：
+- lbbs：Copyright (C) 2004-2005, 2025-2026  Ling YE <leaflet@leafok.com>，
+  其中 utils/innbbsd 部分为 Copyright (C) 2003-2008, 2026  Ling YE <leaflet@leafok.com>
+- leafok_bbs：Copyright (C) 2001-2026 Ling YE <leaflet@leafok.com>
 
 ## 许可证
 
