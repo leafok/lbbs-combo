@@ -65,12 +65,12 @@ docker compose down -v
 ## Copyright
 
 This combination package (Dockerfiles, docker-compose.yml, sql/, script/, conf/ and the documentation):
-Copyright (C) 2025-2026 Ling YE <leaflet@leafok.com>
+Copyright (C) 2025-2027 Ling YE <leaflet@leafok.com>
 
 It bundles the following subprojects as they are, each retaining its own copyright notice:
-- lbbs: Copyright (C) 2004-2005, 2025-2026  Ling YE <leaflet@leafok.com>,
-  with the utils/innbbsd part under Copyright (C) 2003-2008, 2026  Ling YE <leaflet@leafok.com>
-- leafok_bbs: Copyright (C) 2001-2026 Ling YE <leaflet@leafok.com>
+- lbbs: Copyright (C) 2004-2005, 2025-2027  Ling YE <leaflet@leafok.com>,
+  with the utils/innbbsd part under Copyright (C) 2003-2008, 2026-2027  Ling YE <leaflet@leafok.com>
+- leafok_bbs: Copyright (C) 2001-2027 Ling YE <leaflet@leafok.com>
 
 ## License
 
