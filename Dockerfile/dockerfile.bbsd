@@ -43,6 +43,7 @@ ENV PHPRC=/usr/local/etc/php
 COPY --from=builder /usr/local/lbbs /usr/local/lbbs
 
 COPY ./conf/bbsd.conf /usr/local/lbbs/conf/bbsd.conf
+RUN cp /usr/local/lbbs/conf/menu.conf /usr/local/lbbs/var/menu_merged.conf
 RUN cp /usr/local/lbbs/conf/badwords.conf.default /usr/local/lbbs/conf/badwords.conf
 RUN cp /usr/local/lbbs/conf/bbsnet.conf.default /usr/local/lbbs/conf/bbsnet.conf
 RUN cp /usr/local/lbbs/conf/deny_reg.conf.default /usr/local/lbbs/conf/deny_reg.conf

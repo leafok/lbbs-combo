@@ -35,10 +35,6 @@ cd "$BIN_DIR"
 # The generated menus are shared with bbsd through the bbsd-var volume.
 # On failure exit non-zero so that "restart: on-failure" retries once the
 # database is reachable.
-if ! php gen_section_menu.php; then
-	sleep 5
-	exit 4
-fi
 if ! php gen_ex_list.php; then
 	sleep 5
 	exit 5
