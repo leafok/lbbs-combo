@@ -815,7 +815,7 @@ CREATE TABLE `user_login_log` (
   `login_dt` datetime DEFAULT NULL,
   `login_ip` varchar(20) DEFAULT NULL,
   PRIMARY KEY (`ID`),
-  KEY `UID` (`UID`),
+  KEY `UID_login_dt_ID` (`UID`, `login_dt` DESC, `ID` DESC),
   KEY `login_dt` (`login_dt`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 /*!40101 SET character_set_client = @saved_cs_client */;
